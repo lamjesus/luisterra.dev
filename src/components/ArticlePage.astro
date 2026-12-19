@@ -1,0 +1,60 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  entry: CollectionEntry<"articles">;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { lang, title, description, numeral, publishedAt, cover, coverCaption, translationSlug } =
+  entry.data;
+
+const backHref = lang === "es" ? "/es/" : "/";
+const backLabel = lang === "es" ? "← Índice · luisterra.dev" : "← Index · luisterra.dev";
+const alternateUrl =
+  lang === "es" ? `/articles/${translationSlug}/` : `/es/articles/${translationSlug}/`;
+---
+
+<BaseLayout
+  title={`${title} · Luis Sinisterra`}
+  description={description}
+  lang={lang}
+  crumb={numeral}
+  alternateUrl={alternateUrl}
+  ogImage={cover}
+>
+  <article class="paper-col">
+    <a class="back-crumb" href={backHref}>{backLabel}</a>
+    <p class="paper-kicker">
+      {numeral} · <time datetime={publishedAt}>{publishedAt}</time>
+    </p>
+    <h1 class="paper-title">{title}</h1>
+
+    <div class="abstract-box">
+      <p class="abstract-label">{lang === "es" ? "Resumen" : "Summary"}</p>
+      <p class="abstract-text">{description}</p>
+    </div>
+
+    {
+      cover && (
+        <figure class="plate-figure">
+          <div class="plate-frame">
+            <img src={cover} alt={title} width="1536" height="608" />
+          </div>
+          {coverCaption && (
+            <figcaption class="plate-caption">
+              <span>{coverCaption}</span>
+              <span>{publishedAt}</span>
+            </figcaption>
+          )}
+        </figure>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

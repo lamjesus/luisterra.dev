@@ -1,0 +1,133 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  lang: "en" | "es";
+}
+
+const { lang } = Astro.props;
+
+const all = await getCollection("articles", (entry) => entry.data.lang === lang);
+const essays = all
+  .filter((a) => a.data.section === "essays")
+  .sort((a, b) => a.data.order - b.data.order);
+const monograph = all
+  .filter((a) => a.data.section === "monograph")
+  .sort((a, b) => a.data.order - b.data.order);
+
+const slugOf = (id: string) => id.replace(/^(en|es)\//, "");
+const articleHref = (id: string) =>
+  lang === "es" ? `/es/articles/${slugOf(id)}/` : `/articles/${slugOf(id)}/`;
+
+const copy =
+  lang === "es"
+    ? {
+        pageTitle: "Luis Sinisterra · Notas de Campo y Sistemas de IA",
+        pageDesc:
+          "Ensayos y notas empíricas sobre ingeniería de software, sistemas de IA y aprendizaje deliberado, por Luis Sinisterra.",
+        eyebrow: "luisterra.dev · Ingeniería, Sistemas de IA y Oficio",
+        title: "Luis Sinisterra",
+        sub: "Ensayos sobre aprendizaje deliberado y notas empíricas construyendo software y sistemas con modelos de lenguaje: qué funciona, qué se rompe y qué se puede medir.",
+        plateLeft: "LÁMINA I — ESFERA ARMILAR",
+        plateRight: "FUENTES PRIMARIAS Y MEDICIONES EMPÍRICAS",
+        essaysHeader: "Ensayos · Aprendizaje y Criterio",
+        essaysCount: `${essays.length} PUBLICADO`,
+        monoHeader: "Laboratorio Alembic · Notas con Datos",
+        monoCount: `${monograph.length} NOTA INTERACTIVA`,
+        altUrl: "/",
+      }
+    : {
+        pageTitle: "Luis Sinisterra · Field Notes & AI Systems",
+        pageDesc:
+          "Essays and empirical notes on software engineering, AI systems, and deliberate learning, by Luis Sinisterra.",
+        eyebrow: "luisterra.dev · Software Engineering, AI Systems & Craft",
+        title: "Luis Sinisterra",
+        sub: "Essays on deliberate learning and empirical notes from building software and language-model systems: what holds up, what breaks, and what can be measured.",
+        plateLeft: "PLATE I — ARMILLARY INSTRUMENT",
+        plateRight: "PRIMARY SOURCES & EMPIRICAL PROBES",
+        essaysHeader: "Dispatches · Learning & Judgment",
+        essaysCount: `${essays.length} PUBLISHED`,
+        monoHeader: "Alembic Lab · Data Notes",
+        monoCount: `${monograph.length} INTERACTIVE NOTE`,
+        altUrl: "/es/",
+      };
+---
+
+<BaseLayout
+  title={copy.pageTitle}
+  description={copy.pageDesc}
+  lang={lang}
+  crumb="luisterra.dev"
+  alternateUrl={copy.altUrl}
+>
+  <section class="catalog-head">
+    <p class="eyebrow">{copy.eyebrow}</p>
+    <h1 class="catalog-title">{copy.title}</h1>
+    <p class="catalog-sub">{copy.sub}</p>
+  </section>
+
+  <figure class="plate-figure">
+    <div class="plate-frame">
+      <img
+        src="/images/00-portada-grabado-armilar.png"
+        alt={lang === "es" ? "Grabado astronómico de esfera armilar" : "Antique astronomical armillary sphere engraving"}
+        width="1536"
+        height="608"
+        fetchpriority="high"
+      />
+    </div>
+    <figcaption class="plate-caption">
+      <span>{copy.plateLeft}</span>
+      <span>{copy.plateRight}</span>
+    </figcaption>
+  </figure>
+
+  <div class="section-divider">
+    <span>{copy.essaysHeader}</span>
+    <span>{copy.essaysCount}</span>
+  </div>
+
+  <ul class="chapter-list">
+    {
+      essays.map((entry) => (
+        <li>
+          <a class="chapter-link" href={articleHref(entry.id)}>
+            <span class="chapter-num">{entry.data.numeral}</span>
+            <div class="chapter-main">
+              <h2>{entry.data.title}</h2>
+              <p>{entry.data.description}</p>
+            </div>
+            <span class="chapter-meta">{entry.data.metaBadge} →</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    monograph.length > 0 && (
+      <>
+        <div class="section-divider">
+          <span>{copy.monoHeader}</span>
+          <span>{copy.monoCount}</span>
+        </div>
+
+        <ul class="chapter-list">
+          {monograph.map((entry) => (
+            <li>
+              <a class="chapter-link" href={articleHref(entry.id)}>
+                <span class="chapter-num">{entry.data.numeral}</span>
+                <div class="chapter-main">
+                  <h2>{entry.data.title}</h2>
+                  <p>{entry.data.description}</p>
+                </div>
+                <span class="chapter-meta">{entry.data.metaBadge} →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</BaseLayout>
