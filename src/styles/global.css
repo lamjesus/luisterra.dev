@@ -39,9 +39,9 @@ a {
 
 /* Accessibility: visible on keyboard focus */
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: 1rem;
-  top: -4rem;
+  top: 0.65rem;
   z-index: 100;
   padding: 0.5rem 0.9rem;
   background: var(--color-ink);
@@ -50,11 +50,12 @@ a {
   font-size: var(--text-xs);
   border-radius: var(--radius-sm);
   text-decoration: none;
-  transition: top var(--dur-fast) var(--ease-editorial);
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease-editorial);
 }
 
 .skip-link:focus {
-  top: 0.65rem;
+  transform: translateY(0);
 }
 
 /* Top Bar */
@@ -464,7 +465,10 @@ main {
   background: transparent;
   color: var(--color-ink-secondary);
   cursor: pointer;
-  transition: all var(--dur-fast) var(--ease-editorial);
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
 }
 
 .seg-btn:hover {
