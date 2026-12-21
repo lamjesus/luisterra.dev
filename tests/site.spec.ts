@@ -31,4 +31,12 @@ test.describe("Catalog, i18n, and accessibility", () => {
       "Cómo APRENDER con tu propio curso a medida",
     );
   });
+
+  test("keeps header on a single line at 375px mobile width", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/es/articles/como-aprender-con-tu-propio-curso-a-medida/");
+    const headerBox = await page.locator("header.site-header").boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(headerBox!.height).toBeLessThan(64);
+  });
 });
